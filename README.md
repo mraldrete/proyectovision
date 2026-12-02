@@ -84,7 +84,8 @@ En Mac Apple Silicon, el entrenamiento usa MPS. En otras plataformas, CPU o CUDA
 Muestra una ventana PySide6 para subir una ortofoto, ver las cajas detectadas, el conteo de árboles y ajustar el umbral de confianza (1%–50%).
 
 ## 8. Video de respaldo
-[Enlace a YouTube/Drive del video de 1–2 min mostrando la app funcionando]
+
+    https://youtu.be/45J7XAaw4_U
 
 ## 9. Limitaciones
 mAP@0.5 = 0.036 en test. Recall alto (0.53) pero precision muy baja (0.022): detecta muchos árboles pero con muchos falsos positivos.
