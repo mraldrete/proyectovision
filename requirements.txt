@@ -34,4 +34,8 @@ PySide6>=6.7
 # Utilidades
 scikit-learn>=1.4
 requests>=2.31
+<<<<<<< Updated upstream
 gdown>=5.1
+=======
+gdown>=5.1
+>>>>>>> Stashed changes

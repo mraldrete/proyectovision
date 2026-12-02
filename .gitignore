@@ -7,6 +7,20 @@ __pycache__/
 venv/
 .venv/
 
+.venv_yolo/
+runs/
+runs_harv/
+__pycache__/
+*.pyc
+
+echo "runs/" >> .gitignore
+echo "runs_harv/" >> .gitignore
+echo ".venv_yolo/" >> .gitignore
+
+echo ".venv_yolo/" >> .gitignore
+echo "venv/" >> .gitignore
+echo "__pycache__/" >> .gitignore
+
  === Datos y modelos (NO subir) ===
 data/
 runs_bona/

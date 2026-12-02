@@ -1,0 +1,229 @@
+Quiero empezar desde cero un proyecto de visión por computadora para la materia de Deep Learning para Visión por Computadora (Universidad de Guadalajara). Ya hice una versión parcial antes y aprendí varios errores que quiero evitar. Te doy el contexto y las decisiones ya tomadas para que me guíes paso a paso, con enfoque conductista (una tarea a la vez, verificación al final, no avanzar hasta que funcione).
+
+## CONTEXTO DEL PROYECTO
+
+**Objetivo:** Sistema completo de visión por computadora que resuelva un problema real, con:
+- Dataset validado (fuente, licencia, splits sin fuga, datasheet).
+- Arquitectura justificada frente a una alternativa (con experimento propio).
+- Entrenamiento reproducible (semillas, requirements fijos, ≤5 comandos).
+- Evaluación cuantitativa (mAP, P, R, curvas, análisis de errores).
+- Interpretabilidad (Grad-CAM o similar).
+- Reflexión sobre limitaciones técnicas y éticas (model card).
+- App funcional (demo en vivo).
+- Documentación completa (README con 10 secciones, defensa.pdf).
+
+**Tarea elegida:** Detección y conteo de árboles en ortofotomapas satelitales.
+**Usuario previsto:** técnico municipal de medio ambiente, ONG de reforestación o empresa silvícola.
+
+## DECISIONES YA TOMADAS (para no repetir errores)
+
+### Hardware y entorno
+- **Máquina:** MacBook Air Apple Silicon (M1), 16 GB RAM.
+- **Python:** 3.12 en venv `.venv_yolo` (NO conda, NO brew python@3.11).
+- **PyTorch:** 2.15.0 con MPS (`MPS: True`).
+- **Ultralytics:** 8.3.80.
+- **Colab:** solo para descargar datos, NO para entrenar (Colab con Python 3.13 rompe numpy/opencv/ultralytics).
+- **Nunca** usar `conda` ni `brew install python@3.11` (causaron horas de problemas).
+
+### Dataset (decisión clave)
+- **NO usar** `Filipstrozik/satellite_trees_wroclaw_2024` (GT desalineado, mAP=0.0005).
+- **SÍ usar** `weecology/neon-tree-crowns-dta` (Hugging Face, CC-BY-4.0).
+- **Subconjunto:** múltiples sitios NEON, no solo BONA. Priorizar sitios con muchas `algorithmic` (train) y `hand_bbox` (eval):
+  - HARV (16,166 algorithmic, 150 hand_bbox)
+  - SERC (4,034 algorithmic, 82 hand_bbox)
+  - OSBS (3,382 algorithmic, 94 hand_bbox)
+  - BONA (407 algorithmic, 506 hand_bbox)
+  - DEJU (245 algorithmic, 575 hand_bbox)
+  - MLBS (298 algorithmic, 340 hand_bbox)
+- **Splits:** train = `algorithmic` (varios sitios, varios años), val/test = `hand_bbox` (sitios distintos o años distintos, para OOD real).
+- **Descarga:** token NEON gratuito (`data.neonscience.org`). Descargar solo los tiles `.tif` que tocan coronas (no el GeoTIFF completo).
+- **GeoPackage:** `data/raw/neon/neon_crowns_dta.gpkg` (26 MB, descargable desde HF).
+
+### Pipeline de datos (lo que funcionó)
+- Recortar parches 512×512 con `STRIDE=128` (solape 75%) → ~3× más imágenes que `STRIDE=256`.
+- `MIN_TREES=3` (no 5, que dejó muy pocos datos).
+- **Clampear el parche al tile** (no descartar coronas cerca del borde). Fue un bug que costó tiempo.
+- Verificar visualmente 3 imágenes de train y 3 de val antes de entrenar (check que faltó con Wroclaw).
+
+### Entrenamiento (lo que funcionó)
+- **Modelo:** YOLOv8n (nano) para la demo en tiempo real.
+- **Hiperparámetros v4 (los mejores):** `epochs=150`, `imgsz=640`, `batch=8`, `patience=40`, `lr0=0.01`, `cls=1.5`, `mosaic=1.0`, `mixup=0.1`, `scale=0.7`, `fliplr=0.5`, `seed=42`, `device=mps`.
+- **YOLOv8s:** NO usar en MPS (20+ min/época, `NMS time limit exceeded`). Si se quiere comparar arquitecturas, usar **YOLOv8n COCO vs YOLOv8n fine-tuned** (5 min, válido para la rúbrica).
+- **Early stopping:** `patience=40` (el v4 paró en época 47, mejor en 7).
+
+### App (lo que funcionó)
+- **PySide6** con modelo embebido (no servidor, para demo robusta).
+- `app/inference.py`: clase `TreeDetector` con `conf=0.01` por defecto.
+- `app/main.py`: ventana con botón "Subir ortofoto…", `QSpinBox` de confianza (1–50%), preview con cajas, conteo.
+- `app/__init__.py`: vacío (para `python -m app.main`).
+- **Umbral bajo (0.01)** porque el modelo es muy conservador (precision=0.022).
+
+### Export
+- ONNX con `pip install onnxscript` (Torch 2.15 lo requiere).
+- Latencia PyTorch MPS: 12.8 ms/img.
+
+### Documentación
+- `README.md` con 10 secciones exactas (orden de la rúbrica).
+- `docs/datasheet.md`, `MODEL_CARD.md`, `docs/analisis_errores.md`, `docs/defensa.pdf`.
+- `.gitignore` con `data/`, `runs_bona/`, `.venv_yolo/`, `*.pt`, `*.onnx`, `*.zip`, `.DS_Store`.
+
+## LO QUE SE PUEDE MEJORAR DESDE CERO
+
+1. **Más datos desde el inicio:** usar 3–4 sitios NEON en vez de solo BONA (mAP esperado 0.15–0.30).
+2. **Hand_* como train:** usar los 7,946 `hand_*` también para entrenar, no solo para eval (mAP +0.1).
+3. **Grad-CAM:** implementar interpretabilidad desde el inicio (`pytorch-grad-cam`).
+4. **Servidor FastAPI:** si la maestra exige "llamadas a un servidor", añadir `app/server.py` con `POST /predict`.
+5. **Export a CoreML:** para demo en iPhone.
+6. **Segmentación:** usar `hand_polygon` (máscaras) en vez de bbox, si se quiere una tarea más rica.
+
+## CÓMO QUIERO QUE ME GUIES
+
+- **Enfoque conductista:** una tarea a la vez, verificación al final, no avanzar hasta que funcione.
+- **Comandos exactos** para copiar y pegar, con checks de verificación.
+- **Diagnóstico antes de reentrenar:** si algo falla, primero diagnosticar (no reentrenar a ciegas).
+- **Documentar cada decisión** (para E2: justificar frente a una alternativa).
+- **No borrar baselines** (v1, v2, v3) — son evidencia para D3.
+- **Si algo tarda >30 min, avisar** y dar alternativas más rápidas.
+- **Recordar que el objetivo es cumplir la rúbrica**, no solo mejorar el mAP.
+- **Evitar los errores del pasado:** no conda, no Colab para entrenar, no Wroclaw, no YOLOv8s en MPS, no `python app/main.py` (usar `python -m app.main`).
+
+## PLAN QUE PROPONGO (ajústalo si ves algo mejor)
+
+| Etapa | Qué hacer | Tiempo |
+|---|---|---|
+| 1 | Repo + estructura + `.gitignore` + LICENSE | 30 min |
+| 2 | Descargar `.gpkg` NEON + explorar sitios | 30 min |
+| 3 | Elegir 3–4 sitios (algorithmic train, hand_bbox eval) | 15 min |
+| 4 | Descargar tiles `.tif` de esos sitios (token NEON) | 1–2 h |
+| 5 | Pipeline de parches 512×512 STRIDE=128 (multi-árbol) | 1 h |
+| 6 | Check visual de train y val (3 imágenes c/u) | 15 min |
+| 7 | Entrenar YOLOv8n (150 épocas, early stopping) | 1–2 h |
+| 8 | Evaluar en test (mAP, P, R, curvas) | 15 min |
+| 9 | Comparar COCO vs fine-tuned (tabla de arquitecturas) | 15 min |
+| 10 | Grad-CAM (interpretabilidad) | 1 h |
+| 11 | App PySide6 (subir ortofoto, contar, umbral) | 1 h |
+| 12 | Export ONNX + latencia | 15 min |
+| 13 | Docs: datasheet, model card, análisis de errores, README | 2 h |
+| 14 | Defensa.pdf (12 slides) | 1–2 h |
+| 15 | Video de respaldo + tag `v1.0-final` + Moodle | 30 min |
+
+**Total estimado:** 2–3 días de trabajo (vs. 5–7 días la primera vez).
+
+## PRIMERA TAREA QUE QUIERO HACER
+
+[Elige una y dime cuál:
+- A) Empezar por la etapa 1 (repo + estructura).
+- B) Empezar por la etapa 2 (descargar `.gpkg` y explorar sitios).
+- C) Otra cosa: ___________]
+
+________________________________________________________________________________
+
+Prompt para mejorar
+
+Quiero retomar un proyecto de visión por computadora que ya hice parcialmente. Te doy todo el contexto para que me guíes paso a paso, con enfoque conductista (instrucciones concretas, una tarea a la vez, verificación al final de cada paso, no avanzar hasta que funcione).
+
+## CONTEXTO DEL PROYECTO
+
+**Materia:** Deep Learning para Visión por Computadora (Universidad de Guadalajara).
+**Objetivo original:** Sistema completo de visión por computadora que resuelva un problema real, con dataset validado, arquitectura justificada, entrenamiento reproducible, evaluación cuantitativa, interpretabilidad, análisis de limitaciones y ética, y una app funcional.
+**Tarea elegida:** Detección y conteo de árboles en ortofotomapas satelitales.
+**Usuario previsto:** técnico municipal de medio ambiente, ONG de reforestación o empresa silvícola.
+
+## LO QUE YA SE HIZO (estado actual)
+
+### Hardware y entorno
+- MacBook Air Apple Silicon (M1), 16 GB RAM.
+- Python 3.12 en venv `.venv_yolo` (NO conda, NO brew python@3.11).
+- PyTorch 2.15.0 con MPS activo (`MPS: True`).
+- Ultralytics 8.3.80.
+- VS Code + GitHub + Colab (para descarga de datos, no para entrenar).
+
+### Dataset
+- **Primer intento (descartado):** `Filipstrozik/satellite_trees_wroclaw_2024` (Hugging Face). 16,880 tiles de 1024×1024. Se descartó porque el ground truth estaba **desalineado** (auditoría manual: cajas caían en pasto o eran gigantes sobre árboles pequeños). mAP del baseline: **0.0005** (colapso).
+- **Dataset final:** `weecology/neon-tree-crowns-dta` (Hugging Face, CC-BY-4.0). 41,738 coronas de 38 sitios NEON.
+- **Subconjunto usado:** sitio **BONA** (Alaska), 913 coronas:
+  - 407 `algorithmic` (detecciones de DeepForest, ortofoto 2021) → train.
+  - 506 `hand_bbox` (anotación humana, ortofoto 2019) → val/test.
+- **Splits:** train = algorithmic 2021; val/test = hand_bbox 2019. **Sin fuga** (años distintos + coronas distintas + tiles distintos). Es un **test OOD temporal**.
+- **Descarga:** requiere token NEON gratuito (`data.neonscience.org`). Se descargaron 20 tiles `.tif` por año (~2.5 GB) a `data/neon/ortho/{2019,2021}/`.
+- **GeoPackage:** `data/raw/neon/neon_crowns_dta.gpkg` (26 MB).
+
+### Pipeline de datos
+- `src/download_neon.py`: descarga el `.gpkg` desde HF.
+- `src/prepare_bona_v2.py`: recorta parches 512×512 con `STRIDE=256`, 1 parche por corona → **1 árbol/imagen** (malo).
+- `src/prepare_bona_v3.py`: recorta parches 512×512 con `STRIDE=128`, `MIN_TREES=3` → **~300 imágenes con ~10 árboles/imagen** (bueno).
+- `src/filter_bona_v2.py`: filtra imágenes con <5 árboles (intento intermedio, dejó pocos datos).
+- `src/check_dataset.py`: verifica 3 imágenes con bbox (check visual).
+
+### Entrenamiento (4 versiones)
+| Versión | Train imgs | mAP@0.5 | Recall | Causa del resultado |
+|---|---|---|---|---|
+| v1 (1 árbol/img) | 407 | 0.0005 | 0.02 | Colapso: fondo domina |
+| v2 (multi-árbol) | 127 | 0.037 | 0.25 | Desbalance 1 vs 55 |
+| v3 (filtrado ≥5) | 80 | 0.041 | 0.186 | Pocos datos tras filtrar |
+| **v4 (STRIDE=128, elegido)** | **~300** | **0.036** | **0.532** | **Mejor recall, sobre-detecta** |
+
+- **Modelo final:** `runs_bona/yolov8n_bona_v4/weights/best.pt` (6.0 MB, época 7, early stopping en 47).
+- **Hiperparámetros v4:** `epochs=150`, `imgsz=640`, `batch=8`, `patience=40`, `lr0=0.01`, `cls=1.5`, `mosaic=1.0`, `mixup=0.1`, `scale=0.7`, `fliplr=0.5`, `seed=42`, `device=mps`.
+- **YOLOv8s intentado:** descartado porque MPS se ahogaba (20+ min/época, `NMS time limit exceeded`).
+
+### Comparación de arquitecturas
+| Modelo | mAP@0.5 | mAP@0.5:0.95 | Tamaño | Latencia |
+|---|---|---|---|---|
+| YOLOv8n fine-tuned | 0.0363 | 0.0114 | 6.0 MB | 12.8 ms (MPS) |
+| YOLOv8n COCO (sin fine-tuning) | 0.0000 | 0.0000 | 6.5 MB | 12.8 ms (MPS) |
+
+### App (PySide6)
+- `app/inference.py`: clase `TreeDetector` con `conf=0.01` por defecto.
+- `app/main.py`: ventana con botón "Subir ortofoto…", `QSpinBox` de confianza (1–50%), preview con cajas, conteo abajo.
+- `app/__init__.py`: vacío (para que `python -m app.main` funcione).
+- **Problema conocido:** con `conf=0.01` detecta algunas cajas + falsos positivos; a veces 0. Es esperado por el mAP bajo.
+
+### Export ONNX
+- `src/export_onnx.py`: exporta `best.pt` a `best.onnx` (12 MB). Latencia PyTorch MPS: 12.8 ms/img. Requiere `onnxscript` instalado (`pip install onnxscript`).
+
+### Documentación existente
+- `README.md`: completo, con las 10 secciones de la rúbrica, tabla de arquitecturas, resultados, limitaciones, créditos.
+- `docs/datasheet.md`: origen, proceso de etiquetado, distribución, splits, revisión manual.
+- `MODEL_CARD.md`: usos previstos/no previstos, sesgos, mitigaciones.
+- `docs/analisis_errores.md`: 4 baselines (v1→v4) + 5 tipos de error con hipótesis + intento fallido de YOLOv8s.
+- `docs/figuras/`: `check_dataset_bona.png`, `check_v2.png`, `check_val_v2.png`, `gt_5_tiles.png`, `diagnostico_gt_vs_pred.png`, `pred_train_v2.png`.
+- `notebooks/01_eda.ipynb`, `notebooks/03_train_colab.ipynb`, `notebooks/04_explorar_neon.ipynb`.
+
+### Repositorio
+- GitHub: `github.com/TU_USUARIO/TU_REPO` (público).
+- 9 commits temáticos (datos, entrenamiento, app, docs, config).
+- `.gitignore` con `data/`, `runs_bona/`, `.venv_yolo/`, `*.pt`, `*.onnx`, `*.zip`, `.DS_Store`.
+- Tag `v1.0-final` pendiente (se crea al final).
+
+## LO QUE FALTÓ / SE PUEDE MEJORAR
+
+1. **mAP bajo (0.036):** causa principal = 300 imágenes y GT 81% algorítmico. Para mejorarlo:
+   - Usar más sitios NEON (no solo BONA): SERC, OSBS, HARV tienen >3,000 `algorithmic` cada uno.
+   - Usar los 7,946 `hand_*` como **train** (no solo eval), no solo como test.
+   - Probar **YOLOv8m** en Colab (GPU T4, no MPS) — YOLOv8s se ahogó en MPS.
+   - Probar **segmentación** con `hand_polygon` (máscaras) en vez de detección.
+2. **Video de respaldo:** pendiente de grabar (1–2 min de la app).
+3. **Defensa.pdf:** pendiente (12 slides con estructura definida).
+4. **Interpretabilidad (Grad-CAM):** no implementado. Se puede añadir con `pytorch-grad-cam`.
+5. **App con servidor:** la maestra mencionó "llamadas a un servidor" pero se hizo app embebida. Se puede añadir `FastAPI` local en `app/server.py`.
+6. **Export a CoreML:** para demo en iPhone, en vez de solo ONNX.
+
+## CÓMO QUIERO QUE ME GUIES
+
+- **Enfoque conductista:** una tarea a la vez, verificación al final, no avanzar hasta que funcione.
+- **Comandos exactos** para copiar y pegar, con checks de verificación.
+- **Diagnóstico antes de reentrenar:** si algo falla, primero diagnosticar (no reentrenar a ciegas).
+- **Documentar cada decisión** (para la rúbrica: E2 = justificar decisión técnica frente a una alternativa).
+- **No borrar los baselines anteriores** (v1, v2, v3) — son evidencia para D3.
+- **Si algo tarda >30 min, avisar** y dar alternativas más rápidas.
+- **Recordar que el objetivo es cumplir la rúbrica**, no solo mejorar el mAP. Un mAP bajo documentado vale más que un mAP alto sin documentación.
+
+## PRIMERA TAREA QUE QUIERO HACER
+
+[Elige una y dime cuál:
+- A) Mejorar el mAP usando más sitios NEON (SERC, OSBS, HARV).
+- B) Implementar Grad-CAM para interpretabilidad.
+- C) Añadir servidor FastAPI a la app.
+- D) Exportar a CoreML para demo en iPhone.
+- E) Otra cosa: ___________]
