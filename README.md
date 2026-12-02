@@ -39,7 +39,6 @@ Este proyecto entrena un detector de árboles (YOLOv8n fine-tuned) sobre el data
 **Justificación:** YOLO11n sobre HARV v2 es el modelo final. Gana en mAP, mAP50-95, precisión y recall frente a YOLOv8n, con 14% menos parámetros y 11% menos tamaño. La comparación aísla el efecto del dataset (A→B: +0.137 mAP50) y de la arquitectura (B→C: +0.075 mAP50). El dataset explica la mayor parte de la mejora (BONA→HARV: +0.339 mAP50) por el split espacial, el test enmascarado y el GT ForestGEO.
 
 ## 5. Resultados principales
-M## 5. Resultados principales
 
 ### Modelo final: YOLO11n sobre HARV v2
 
