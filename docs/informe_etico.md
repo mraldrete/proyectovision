@@ -3,8 +3,8 @@
 **Proyecto:** Sistema de visión por computadora para conteo de árboles en ortofotos satelitales.
 **Modelo:** YOLO11n fine-tuned sobre NEON HARV v2.
 **Materia:** Deep Learning para Visión por Computadora, Universidad de Guadalajara.
-**Integrantes:** [nombres y códigos].
-**Fecha:** [fecha de la entrega].
+**Integrante:** Mario R. Aldrete.
+**Fecha:** 2 de diciembre 2026.
 
 ---
 
