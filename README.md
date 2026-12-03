@@ -117,17 +117,6 @@ flowchart LR
 **Comparación con baseline BONA:** mAP50 0.036 → 0.587 (**16× mejor**). Causa principal: mejor split (espacial + test enmascarado) y GT más limpio (ForestGEO).
 
 
-### Modelo final: YOLO11n sobre HARV v2
-
-| Métrica | Valor (test, 17 imgs) |
-|---|---|
-| mAP@0.5 | **0.587** |
-| mAP@0.5:0.95 | 0.192 |
-| Precision | 0.645 |
-| Recall | 0.555 |
-| Parámetros | 2.58 M |
-| Tamaño | 5.5 MB |
-
 ## 6. Instalación y reproducción (≤ 5 comandos)
 ## Pipeline completo en 5 comandos (experimento HARV)
 ```bash
