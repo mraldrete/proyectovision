@@ -12,7 +12,7 @@ Este proyecto entrena un detector de árboles (YOLOv8n fine-tuned) sobre el data
 
 ## 2. Equipo
 
-- Mario R Aldrete
+- Mario R Aldrete -- 397152691
 
 ## 3. Conjunto de datos
 
