@@ -47,7 +47,4 @@
 - **Clase única:** no distingue especie ni estado de salud.
 - **Sesgo geográfico:** no validado fuera de Europa central.
 
-## 8. Mantenimiento
-- **Responsable:** [tu nombre].
-- **Contacto:** [tu correo institucional].
-- **Versión:** v1.0-final.
+## 8. **Versión:** v1.0-final.
