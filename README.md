@@ -54,32 +54,50 @@ Este proyecto entrena un detector de árboles (YOLOv8n fine-tuned) sobre el data
 **Justificación:** YOLO11n sobre HARV v2 es el modelo final. Gana en mAP, mAP50-95, precisión y recall frente a YOLOv8n, con 14% menos parámetros y 11% menos tamaño. La comparación aísla el efecto del dataset (A→B: +0.137 mAP50) y de la arquitectura (B→C: +0.075 mAP50). El dataset explica la mayor parte de la mejora (BONA→HARV: +0.339 mAP50) por el split espacial, el test enmascarado y el GT ForestGEO.
 
 ```mermaid
-flowchart TD
-    START([¿Qué arquitectura usar?]) --> D1{¿Tarea?}
-    D1 -->|Detección| D2{¿Restricción<br/>de hardware?}
-    D2 -->|Mac M1, 16 GB<br/>MPS| D3{¿Tiempo real?}
-    D3 -->|Sí, demo en vivo| D4{¿Datos?}
-    D4 -->|~300-500 imgs<br/>GT algorítmico| D5[Fine-tuning desde COCO]
+flowchart LR
+    subgraph PROBLEMA["Restricciones del proyecto"]
+        P1["Hardware: Mac M1, 16 GB"]
+        P2["Tiempo real: demo en vivo"]
+        P3["Datos: ~440 imgs HARV v2"]
+        P4["Tarea: detección de árboles"]
+    end
 
-    D5 --> C1[YOLOv8n<br/>3.0M params, 6.2 MB]
-    D5 --> C2[YOLO11n<br/>2.58M params, 5.5 MB]
-    D5 --> C3[YOLOv8s<br/>11.2M params, 22 MB]
+    subgraph OPCIONES["Opciones evaluadas"]
+        O1["YOLOv8n<br/>3.0M params"]
+        O2["YOLO11n<br/>2.58M params"]
+        O3["YOLOv8s<br/>11.2M params"]
+    end
 
-    C1 --> E1[mAP50=0.512<br/>18.7 ms/img]
-    C2 --> E2[mAP50=0.587<br/>22.6 ms/img]
-    C3 --> E3[❌ MPS OOM<br/>20+ min/época]
+    subgraph RESULTADOS["Resultados experimentales"]
+        R1["mAP50=0.512<br/>18.7 ms<br/>6.2 MB"]
+        R2["mAP50=0.587<br/>22.6 ms<br/>5.5 MB"]
+        R3["❌ OOM en MPS<br/>20+ min/época"]
+    end
 
-    E1 --> F1{¿Mejor<br/>mAP?}
-    E2 --> F2{¿Mejor<br/>mAP?}
-    E3 --> F3[Descartado]
+    P1 --> O1
+    P1 --> O2
+    P1 --> O3
+    P2 --> O1
+    P2 --> O2
+    P3 --> O1
+    P3 --> O2
+    P4 --> O1
+    P4 --> O2
+    P4 --> O3
 
-    F1 -->|No| G1[Descartado]
-    F2 -->|Sí, +0.075| G2[✅ YOLO11n elegido]
-    F3 --> G2
+    O1 --> R1
+    O2 --> R2
+    O3 --> R3
 
-    style G2 fill:#2d5016,color:#fff
-    style E3 fill:#8b0000,color:#fff
-    style F2 fill:#2d5016,color:#fff
+    R1 --> D1{¿Mayor mAP<br/>con menor tamaño?}
+    R2 --> D1
+    R3 --> D2[Descartado]
+
+    D1 -->|Sí, YOLO11n| ELEGIDO[✅ YOLO11n<br/>elegido]
+    D2 --> ELEGIDO
+
+    style ELEGIDO fill:#2d5016,color:#fff
+    style R3 fill:#8b0000,color:#fff
 ```
 
 ## 5. Resultados principales
@@ -117,13 +135,14 @@ flowchart TD
     pip install -r requirements.txt
     python src/download_neon.py && python src/prepare_bona_v2.py
     python src/train_local.py
-
+    ```
 |
 En Mac Apple Silicon, el entrenamiento usa MPS. En otras plataformas, CPU o CUDA.
 
 ## 7. Demo (1 comando)
         ```bash
         python -m app.main
+        ```
 
 Muestra una ventana PySide6 para subir una ortofoto, ver las cajas detectadas, el conteo de árboles y ajustar el umbral de confianza (1%–50%).
 
