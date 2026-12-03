@@ -321,8 +321,6 @@ flowchart TD
     D --> E["5. train_harv_v2_yolo11n.py<br/>440 imgs, YOLO11n<br/>mAP=0.587 val / 0.296 test"]
     E --> F["6. export_onnx.py<br/>ONNX + latencia"]
     F --> G["7. app/main.py<br/>PySide6 demo final"]
-    E --> H["8. eval/robustez.ipynb<br/>Perturbaciones"]
-    E --> I["9. eval/auditoria_subgrupos.ipynb<br/>Sesgos por subgrupo"]
 
     style A fill:#1f3a5f,color:#fff
     style B fill:#2d5016,color:#fff
