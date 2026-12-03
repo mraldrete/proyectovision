@@ -53,6 +53,35 @@ Este proyecto entrena un detector de árboles (YOLOv8n fine-tuned) sobre el data
 
 **Justificación:** YOLO11n sobre HARV v2 es el modelo final. Gana en mAP, mAP50-95, precisión y recall frente a YOLOv8n, con 14% menos parámetros y 11% menos tamaño. La comparación aísla el efecto del dataset (A→B: +0.137 mAP50) y de la arquitectura (B→C: +0.075 mAP50). El dataset explica la mayor parte de la mejora (BONA→HARV: +0.339 mAP50) por el split espacial, el test enmascarado y el GT ForestGEO.
 
+```mermaid
+flowchart TD
+    START([¿Qué arquitectura usar?]) --> D1{¿Tarea?}
+    D1 -->|Detección| D2{¿Restricción<br/>de hardware?}
+    D2 -->|Mac M1, 16 GB<br/>MPS| D3{¿Tiempo real?}
+    D3 -->|Sí, demo en vivo| D4{¿Datos?}
+    D4 -->|~300-500 imgs<br/>GT algorítmico| D5[Fine-tuning desde COCO]
+
+    D5 --> C1[YOLOv8n<br/>3.0M params, 6.2 MB]
+    D5 --> C2[YOLO11n<br/>2.58M params, 5.5 MB]
+    D5 --> C3[YOLOv8s<br/>11.2M params, 22 MB]
+
+    C1 --> E1[mAP50=0.512<br/>18.7 ms/img]
+    C2 --> E2[mAP50=0.587<br/>22.6 ms/img]
+    C3 --> E3[❌ MPS OOM<br/>20+ min/época]
+
+    E1 --> F1{¿Mejor<br/>mAP?}
+    E2 --> F2{¿Mejor<br/>mAP?}
+    E3 --> F3[Descartado]
+
+    F1 -->|No| G1[Descartado]
+    F2 -->|Sí, +0.075| G2[✅ YOLO11n elegido]
+    F3 --> G2
+
+    style G2 fill:#2d5016,color:#fff
+    style E3 fill:#8b0000,color:#fff
+    style F2 fill:#2d5016,color:#fff
+```
+
 ## 5. Resultados principales
 
 ### Modelo final: YOLO11n sobre HARV v2
