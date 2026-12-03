@@ -130,11 +130,11 @@ flowchart LR
 
 ## 6. Instalación y reproducción (≤ 5 comandos)
     ```bash
-    git clone https://github.com/mraldrete/proyectovision
+    git clone https://github.com/mraldrete/proyectovision.git && cd proyectovision
     python3 -m venv .venv_yolo && source .venv_yolo/bin/activate
     pip install -r requirements.txt
-    python src/download_neon.py && python src/prepare_bona_v2.py
-    python src/train_local.py
+    python src/download_neon.py && python src/prepare_harv_v2.py
+    python src/train_harv_v2_yolo11n.py
     ```
 |
 En Mac Apple Silicon, el entrenamiento usa MPS. En otras plataformas, CPU o CUDA.
@@ -151,33 +151,81 @@ Muestra una ventana PySide6 para subir una ortofoto, ver las cajas detectadas, e
     https://youtu.be/45J7XAaw4_U
 
 ## 9. Limitaciones
-mAP@0.5 = 0.036 en test. Recall alto (0.53) pero precision muy baja (0.022): detecta muchos árboles pero con muchos falsos positivos.
+mAP50 = 0.587 (val) / 0.296 (test). El test es OOD espacial (parcelas disjuntas + máscara gris).
 
-Causa principal: 40 tiles NEON BONA con GT 81% algorítmico. El volumen de datos anotados es insuficiente para un detector preciso.
+Test de 17 imágenes → alta varianza (±0.03).
 
-Sesgo geográfico: solo BONA (Alaska). No validado en Latinoamérica.
+Solo sitio HARV (Massachusetts). No validado en Latinoamérica.
 
-Sesgo temporal: train 2021, eval 2019. La nieve en 2019 afecta las detecciones.
+Train con GT algorítmico (deepforest), no 100% humano.
+
+Sesgo estacional: solo ortofoto 2019 (verano). No se evaluó nieve.
 
 No usar en producción sin revisión humana.
 
-Trabajo futuro: más anotación humana (los 7,946 hand_* del dataset NEON) o segmentación con los hand_polygon.
+Dataset descartado: Wroclaw (GT desalineado, mAP=0.0005). Auditoría en docs/analisis_errores.md.
 
-Dataset descartado: Wroclaw (Filipstrozik/satellite_trees_wroclaw_2024) se descartó por GT desalineado (auditoría en docs/analisis_errores.md).
-
-- **Test HARV de 17 imágenes** → alta varianza (mAP ±0.03).
-
-- **Un solo sitio NEON** (HARV). No validado en otros sitios.
-
-- **Train con GT algorítmico** (`deepforest`), no 100% humano.
-
-- **BONA descartado para producción** por fuga espacial y GT ruidoso (mAP=0.036). Se conserva como referencia metodológica.
+Trabajo futuro: más sitios NEON (SERC, OSBS), usar hand_* como train, Grad-CAM, segmentación con hand_polygon.
 
 ## 10. Uso de IA generativa y créditos
 IA generativa: ChatGPT/Claude usados para redacción de documentación, revisión de código y generación de plantillas de scripts.
 
-Código de terceros: Ultralytics YOLOv8 (AGPL-3.0), PySide6 (LGPL), Hugging Face datasets, geopandas, rasterio.
+Código de terceros: Ultralytics YOLOv8/YOLO11 (AGPL-3.0), PySide6 (LGPL), Hugging Face datasets, geopandas, rasterio, onnx.
 
 Dataset: Weinstein et al. (2024), Individual canopy tree species maps for the National Ecological Observatory Network, PLoS Biology. NEON Tree Crowns DTA (CC-BY-4.0).
 
-NEON: National Ecological Observatory Network (orotofotos y datos VST, CC-BY-4.0).
+NEON: National Ecological Observatory Network (ortofotos y datos VST, CC-BY-4.0).
+
+ForestGEO: Forest Global Earth Observatory (parcelas de entrenamiento).
+
+## 11. Estructura del repositorio
+
+proyectovision/
+├── README.md
+├── MODEL_CARD.md
+├── requirements.txt
+├── LICENSE
+├── .gitignore
+├── app/
+│   ├── __init__.py
+│   ├── inference.py      # TreeDetector (modelo embebido)
+│   └── main.py           # PySide6 MainWindow
+├── data/
+│   ├── download.py
+│   ├── README.md
+│   └── (datasets, gitignored)
+├── src/
+│   ├── download_neon.py
+│   ├── prepare_harv_v2.py
+│   ├── train_harv_v2_yolo11n.py
+│   ├── eval_local.py
+│   └── export_onnx.py
+├── eval/
+│   ├── robustez.ipynb
+│   ├── auditoria_subgrupos.ipynb
+│   └── metricas/
+├── notebooks/
+│   ├── 01_eda.ipynb
+│   └── 04_explorar_neon.ipynb
+├── docs/
+│   ├── datasheet.md
+│   ├── analisis_errores.md
+│   ├── informe_etico.md
+│   ├── costos.md
+│   ├── robustez_y_despliegue.md
+│   ├── defensa.pdf
+│   └── figuras/
+└── runs_harv/            # checkpoints (gitignored)
+    └── yolo11n_harv_v2/weights/best.pt
+
+## 13. Comparación de versiones (progresión completa)
+
+Versión	Dataset	Train imgs	Modelo	mAP50 test	Causa del resultado
+Wroclaw	Wroclaw	16,880	YOLOv8n	0.0005	GT desalineado
+BONA v1	BONA	407	YOLOv8n	0.0005	1 árbol/imagen (colapso)
+BONA v2	BONA	127	YOLOv8n	0.037	Desbalance 1 vs 55
+BONA v3	BONA	80	YOLOv8n	0.041	Pocos datos tras filtrar
+BONA v4	BONA	~300	YOLOv8n	0.036	Fuga espacial + GT ruidoso
+HARV A	HARV v1	245	YOLOv8n	0.375	Split espacial + test enmascarado
+HARV B	HARV v2	440	YOLOv8n	0.512	Más datos (STRIDE=192)
+HARV C	HARV v2	440	YOLO11n	0.587	Arquitectura (mAP val)
