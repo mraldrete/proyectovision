@@ -18,27 +18,3 @@
 | **YOLO11n** | **HARV v2** | **0.587** | **0.645** | **0.555** | **2.58 M** | **5.5 MB** |
 | YOLOv8n | BONA | 0.036 | 0.022 | 0.532 | 3.0 M | 6.0 MB |
 
-## Robustez (pendiente de llenar con `robustez.ipynb`)
-
-| Perturbación | mAP50 |
-|---|---|
-| Baseline | 0.587 |
-| Brillo 0.5 | ? |
-| Brillo 1.5 | ? |
-| Blur 2.0 | ? |
-| Blur 4.0 | ? |
-| Rotación 15° | ? |
-| Rotación 30° | ? |
-| Ruido 15 | ? |
-| Ruido 30 | ? |
-
-## Auditoría de subgrupos (pendiente de llenar con `auditoria_subgrupos.ipynb`)
-
-| Subgrupo | n_imgs | mAP50 |
-|---|---|---|
-| Densidad baja | ? | ? |
-| Densidad media | ? | ? |
-| Densidad alta | ? | ? |
-| Tamaño pequeño | ? | ? |
-| Tamaño mediano | ? | ? |
-| Tamaño grande | ? | ? |
