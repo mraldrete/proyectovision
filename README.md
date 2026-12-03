@@ -179,53 +179,211 @@ NEON: National Ecological Observatory Network (ortofotos y datos VST, CC-BY-4.0)
 ForestGEO: Forest Global Earth Observatory (parcelas de entrenamiento).
 
 ## 11. Estructura del repositorio
+```mermaid
+graph TD
+    ROOT[proyectovision/]
+    ROOT --> README[README.md]
+    ROOT --> MC[MODEL_CARD.md]
+    ROOT --> REQ[requirements.txt]
+    ROOT --> LIC[LICENSE]
+    ROOT --> GI[.gitignore]
 
-proyectovision/
-├── README.md
-├── MODEL_CARD.md
-├── requirements.txt
-├── LICENSE
-├── .gitignore
-├── app/
-│   ├── __init__.py
-│   ├── inference.py      # TreeDetector (modelo embebido)
-│   └── main.py           # PySide6 MainWindow
-├── data/
-│   ├── download.py
-│   ├── README.md
-│   └── (datasets, gitignored)
-├── src/
-│   ├── download_neon.py
-│   ├── prepare_harv_v2.py
-│   ├── train_harv_v2_yolo11n.py
-│   ├── eval_local.py
-│   └── export_onnx.py
-├── eval/
-│   ├── robustez.ipynb
-│   ├── auditoria_subgrupos.ipynb
-│   └── metricas/
-├── notebooks/
-│   ├── 01_eda.ipynb
-│   └── 04_explorar_neon.ipynb
-├── docs/
-│   ├── datasheet.md
-│   ├── analisis_errores.md
-│   ├── informe_etico.md
-│   ├── costos.md
-│   ├── robustez_y_despliegue.md
-│   ├── defensa.pdf
-│   └── figuras/
-└── runs_harv/            # checkpoints (gitignored)
-    └── yolo11n_harv_v2/weights/best.pt
+    ROOT --> APP[app/]
+    APP --> APP1[__init__.py]
+    APP --> APP2[inference.py<br/>TreeDetector embebido]
+    APP --> APP3[main.py<br/>PySide6 MainWindow]
+
+    ROOT --> DATA[data/<br/>gitignored]
+    DATA --> DATA1[download.py]
+    DATA --> DATA2[raw/neon/neon_crowns_dta.gpkg]
+    DATA --> DATA3[neon/ortho/HARV/2019/]
+    DATA --> DATA4[harv_yolo_v2/<br/>images + labels + data.yaml]
+
+    ROOT --> SRC[src/]
+    SRC --> SRC1[download_neon.py]
+    SRC --> SRC2[prepare_harv_v2.py]
+    SRC --> SRC3[train_harv_v2_yolo11n.py]
+    SRC --> SRC4[eval_local.py]
+    SRC --> SRC5[export_onnx.py]
+
+    ROOT --> EVAL[eval/]
+    EVAL --> EV1[robustez.ipynb]
+    EVAL --> EV2[auditoria_subgrupos.ipynb]
+    EVAL --> EV3[metricas/<br/>CSV + PNG]
+
+    ROOT --> NB[notebooks/]
+    NB --> NB1[01_eda.ipynb]
+    NB --> NB2[04_explorar_neon.ipynb]
+
+    ROOT --> DOCS[docs/]
+    DOCS --> D1[datasheet.md]
+    DOCS --> D2[analisis_errores.md]
+    DOCS --> D3[informe_etico.md]
+    DOCS --> D4[costos.md]
+    DOCS --> D5[robustez_y_despliegue.md]
+    DOCS --> D6[defensa.pdf]
+    DOCS --> D7[figuras/<br/>check_harv_v2_test.png]
+
+    ROOT --> RUNS[runs_harv/<br/>gitignored]
+    RUNS --> R1[yolo11n_harv_v2/<br/>weights/best.pt 5.5 MB]
+
+    style ROOT fill:#1f3a5f,color:#fff
+    style APP fill:#2d5016,color:#fff
+    style SRC fill:#2d5016,color:#fff
+    style EVAL fill:#2d5016,color:#fff
+    style DOCS fill:#2d5016,color:#fff
+    style DATA fill:#8b6914,color:#fff
+    style RUNS fill:#8b6914,color:#fff
+```
 
 ## 13. Comparación de versiones (progresión completa)
+```mermaid
+flowchart LR
+    subgraph WRO["Wroclaw"]
+        W[Wroclaw<br/>16,880 tiles<br/>mAP=0.0005<br/>❌ GT desalineado]
+    end
 
-Versión	Dataset	Train imgs	Modelo	mAP50 test	Causa del resultado
-Wroclaw	Wroclaw	16,880	YOLOv8n	0.0005	GT desalineado
-BONA v1	BONA	407	YOLOv8n	0.0005	1 árbol/imagen (colapso)
-BONA v2	BONA	127	YOLOv8n	0.037	Desbalance 1 vs 55
-BONA v3	BONA	80	YOLOv8n	0.041	Pocos datos tras filtrar
-BONA v4	BONA	~300	YOLOv8n	0.036	Fuga espacial + GT ruidoso
-HARV A	HARV v1	245	YOLOv8n	0.375	Split espacial + test enmascarado
-HARV B	HARV v2	440	YOLOv8n	0.512	Más datos (STRIDE=192)
-HARV C	HARV v2	440	YOLO11n	0.587	Arquitectura (mAP val)
+    subgraph BONA["BONA (Alaska)"]
+        B1[v1: 1 árbol/img<br/>mAP=0.0005<br/>❌ colapso]
+        B2[v2: multi-árbol<br/>mAP=0.037<br/>⚠️ desbalance]
+        B3[v3: filtrado ≥5<br/>mAP=0.041<br/>⚠️ pocos datos]
+        B4[v4: STRIDE=128<br/>mAP=0.036<br/>⚠️ fuga espacial]
+    end
+
+    subgraph HARV["HARV (Massachusetts)"]
+        A[HARV A<br/>245 imgs, YOLOv8n<br/>mAP=0.375<br/>✅ split espacial]
+        B[HARV B<br/>440 imgs, YOLOv8n<br/>mAP=0.512<br/>✅ más datos]
+        C[HARV C<br/>440 imgs, YOLO11n<br/>mAP=0.587<br/>🏆 mejor]
+    end
+
+    W -->|descartar| B1
+    B1 --> B2
+    B2 --> B3
+    B3 --> B4
+    B4 -->|migrar a HARV| A
+    A -->|STRIDE=192| B
+    B -->|YOLO11n| C
+
+    style W fill:#8b0000,color:#fff
+    style B1 fill:#8b0000,color:#fff
+    style B2 fill:#8b6914,color:#fff
+    style B3 fill:#8b6914,color:#fff
+    style B4 fill:#8b6914,color:#fff
+    style A fill:#2d5016,color:#fff
+    style B fill:#2d5016,color:#fff
+    style C fill:#1f3a5f,color:#fff
+```
+```mermaid
+xychart-beta
+    title "Progresión de mAP50 — de Wroclaw a HARV C"
+    x-axis ["Wroclaw", "BONA v1", "BONA v2", "BONA v3", "BONA v4", "HARV A", "HARV B", "HARV C"]
+    y-axis "mAP@0.5" 0 --> 0.65
+    bar [0.0005, 0.0005, 0.037, 0.041, 0.036, 0.375, 0.512, 0.579]
+```
+## 11. Estructura del repositorio
+
+```mermaid
+graph TD
+    ROOT[proyectovision/]
+    ROOT --> README[README.md]
+    ROOT --> MC[MODEL_CARD.md]
+    ROOT --> REQ[requirements.txt]
+    ROOT --> LIC[LICENSE]
+    ROOT --> GI[.gitignore]
+    ROOT --> APP[app/]
+    APP --> APP1[__init__.py]
+    APP --> APP2[inference.py<br/>TreeDetector embebido]
+    APP --> APP3[main.py<br/>PySide6 MainWindow]
+    ROOT --> DATA[data/<br/>gitignored]
+    DATA --> DATA2[raw/neon/neon_crowns_dta.gpkg]
+    DATA --> DATA4[harv_yolo_v2/<br/>images + labels + data.yaml]
+    ROOT --> SRC[src/]
+    SRC --> SRC1[download_neon.py]
+    SRC --> SRC2[prepare_harv_v2.py]
+    SRC --> SRC3[train_harv_v2_yolo11n.py]
+    SRC --> SRC5[export_onnx.py]
+    ROOT --> EVAL[eval/]
+    EVAL --> EV1[robustez.ipynb]
+    EVAL --> EV2[auditoria_subgrupos.ipynb]
+    EVAL --> EV3[metricas/]
+    ROOT --> DOCS[docs/]
+    DOCS --> D1[datasheet.md]
+    DOCS --> D2[analisis_errores.md]
+    DOCS --> D3[informe_etico.md]
+    DOCS --> D5[robustez_y_despliegue.md]
+    DOCS --> D6[defensa.pdf]
+    ROOT --> RUNS[runs_harv/<br/>gitignored]
+    RUNS --> R1[yolo11n_harv_v2/<br/>weights/best.pt 5.5 MB]
+    style ROOT fill:#1f3a5f,color:#fff
+    style APP fill:#2d5016,color:#fff
+    style SRC fill:#2d5016,color:#fff
+    style EVAL fill:#2d5016,color:#fff
+    style DOCS fill:#2d5016,color:#fff
+    style DATA fill:#8b6914,color:#fff
+    style RUNS fill:#8b6914,color:#fff
+```
+
+**Leyenda:** verde = código y docs (se suben). Amarillo = datos y modelos (gitignored).
+## 13. Comparación de versiones (progresión completa)
+
+```mermaid
+flowchart LR
+    subgraph WRO["Wroclaw"]
+        W[Wroclaw<br/>mAP=0.0005<br/>❌ GT desalineado]
+    end
+    subgraph BONA["BONA (Alaska)"]
+        B1[v1: 1 árbol/img<br/>mAP=0.0005<br/>❌ colapso]
+        B2[v2: multi-árbol<br/>mAP=0.037<br/>⚠️ desbalance]
+        B3[v3: filtrado ≥5<br/>mAP=0.041<br/>⚠️ pocos datos]
+        B4[v4: STRIDE=128<br/>mAP=0.036<br/>⚠️ fuga espacial]
+    end
+    subgraph HARV["HARV (Massachusetts)"]
+        A[HARV A<br/>245 imgs, YOLOv8n<br/>mAP=0.375<br/>✅ split espacial]
+        B[HARV B<br/>440 imgs, YOLOv8n<br/>mAP=0.512<br/>✅ más datos]
+        C[HARV C<br/>440 imgs, YOLO11n<br/>mAP=0.587<br/>🏆 mejor]
+    end
+    W -->|descartar| B1
+    B1 --> B2 --> B3 --> B4
+    B4 -->|migrar a HARV| A
+    A -->|STRIDE=192| B
+    B -->|YOLO11n| C
+    style W fill:#8b0000,color:#fff
+    style B1 fill:#8b0000,color:#fff
+    style B2 fill:#8b6914,color:#fff
+    style B3 fill:#8b6914,color:#fff
+    style B4 fill:#8b6914,color:#fff
+    style A fill:#2d5016,color:#fff
+    style B fill:#2d5016,color:#fff
+    style C fill:#1f3a5f,color:#fff
+```
+
+```mermaid
+xychart-beta
+    title "Progresión de mAP50 — de Wroclaw a HARV C"
+    x-axis ["Wroclaw", "BONA v1", "BONA v2", "BONA v3", "BONA v4", "HARV A", "HARV B", "HARV C"]
+    y-axis "mAP@0.5" 0 --> 0.65
+    bar [0.0005, 0.0005, 0.037, 0.041, 0.036, 0.375, 0.512, 0.579]
+```
+
+```mermaid
+pie title Contribución a la mejora (0.587 - 0.0005)
+    "Dataset + split (Wroclaw/BONA→HARV)" : 0.339
+    "Más datos (v1→v2)" : 0.137
+    "Arquitectura (YOLOv8n→YOLO11n)" : 0.075
+    "Iteraciones BONA" : 0.036
+```
+
+| Versión | Dataset | Train | Modelo | mAP50 (val) | mAP50 (test) | Estado |
+|---|---|---|---|---|---|---|
+| Wroclaw | Wroclaw | 16,880 | YOLOv8n | — | 0.0005 | ❌ Descartado |
+| BONA v1 | BONA | 407 | YOLOv8n | — | 0.0005 | ❌ Colapso |
+| BONA v2 | BONA | 127 | YOLOv8n | — | 0.037 | ⚠️ Desbalance |
+| BONA v3 | BONA | 80 | YOLOv8n | — | 0.041 | ⚠️ Pocos datos |
+| BONA v4 | BONA | ~300 | YOLOv8n | — | 0.036 | ⚠️ Fuga espacial |
+| **HARV A** | **HARV v1** | **245** | **YOLOv8n** | **0.513** | **0.375** | ✅ Split espacial |
+| **HARV B** | **HARV v2** | **440** | **YOLOv8n** | **0.565** | **0.512** | ✅ Más datos |
+| **HARV C** | **HARV v2** | **440** | **YOLO11n** | **0.579** | **0.587** | 🏆 **Mejor** |
+
+**Mejora total:** 0.0005 → 0.587 (val) / 0.296 (test). **1174×** en val.
+
+**Lección:** el dataset y el split explican el **58%** de la mejora. La arquitectura aporta el **13%**. **El dataset manda.**
