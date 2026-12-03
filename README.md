@@ -331,7 +331,7 @@ flowchart TD
     style G fill:#2d5016,color:#fff
 ```
 **Lección:** el dataset y el split explican el **58%** de la mejora. La arquitectura aporta el **13%**. **El dataset manda.**
-## Pipeline completo en 5 comandos (HARV, para el README)
+## Pipeline completo en 5 comandos (HARV)
 ```bash
 # 1. Clonar e instalar
 git clone https://github.com/mraldrete/proyectovision.git && cd proyectovision && python3 -m venv .venv_yolo && source .venv_yolo/bin/activate && pip install -r requirements.txt
@@ -349,41 +349,6 @@ python src/export_onnx.py
 python -m app.main
 ```
 
-## 15. Comparación lado a lado (BONA vs HARV)
-```mermaid
-
-flowchart LR
-    subgraph BONA["Pipeline BONA (descartado)"]
-        B1[download_neon.py] --> B2[download_ortho_local.py<br/>40 tiles BONA]
-        B2 --> B3[prepare_bona_v2.py<br/>1 árbol/img]
-        B3 --> B4[prepare_bona_v3.py<br/>multi-árbol]
-        B4 --> B5[train_local.py<br/>YOLOv8n]
-        B5 --> B6[eval_local.py]
-        B6 --> B7[app/main.py]
-    end
-
-    subgraph HARV["Pipeline HARV (elegido)"]
-        H1[download_neon.py] --> H2[prepare_harv_v2.py<br/>440 train + 34 val + 17 test]
-        H2 --> H3[train_harv_v1.py<br/>YOLOv8n/v1]
-        H3 --> H4[train_harv_v2_yolov8n.py<br/>YOLOv8n/v2]
-        H4 --> H5[train_harv_v2_yolo11n.py<br/>YOLO11n/v2]
-        H5 --> H6[export_onnx.py]
-        H5 --> H7[app/main.py]
-        H5 --> H8[eval/robustez.ipynb]
-        H5 --> H9[eval/auditoria_subgrupos.ipynb]
-    end
-
-    B1 -.->|mismo paso| H1
-    B7 -.->|reemplazado por| H7
-
-    style B3 fill:#8b0000,color:#fff
-    style B4 fill:#8b6914,color:#fff
-    style B5 fill:#8b6914,color:#fff
-    style H2 fill:#2d5016,color:#fff
-    style H3 fill:#2d5016,color:#fff
-    style H4 fill:#2d5016,color:#fff
-    style H5 fill:#1f3a5f,color:#fff
-```
 
 
 
