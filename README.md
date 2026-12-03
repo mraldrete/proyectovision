@@ -324,7 +324,8 @@ graph TD
 ```
 
 **Leyenda:** verde = código y docs (se suben). Amarillo = datos y modelos (gitignored).
-## 13. Comparación de versiones (progresión completa)
+
+## 12. Comparación de versiones (progresión completa)
 
 ```mermaid
 flowchart LR
@@ -363,14 +364,6 @@ xychart-beta
     x-axis ["Wroclaw", "BONA v1", "BONA v2", "BONA v3", "BONA v4", "HARV A", "HARV B", "HARV C"]
     y-axis "mAP@0.5" 0 --> 0.65
     bar [0.0005, 0.0005, 0.037, 0.041, 0.036, 0.375, 0.512, 0.579]
-```
-
-```mermaid
-pie title Contribución a la mejora (0.587 - 0.0005)
-    "Dataset + split (Wroclaw/BONA→HARV)" : 0.339
-    "Más datos (v1→v2)" : 0.137
-    "Arquitectura (YOLOv8n→YOLO11n)" : 0.075
-    "Iteraciones BONA" : 0.036
 ```
 
 | Versión | Dataset | Train | Modelo | mAP50 (val) | mAP50 (test) | Estado |
