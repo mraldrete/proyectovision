@@ -129,13 +129,23 @@ flowchart LR
 | Tamaño | 5.5 MB |
 
 ## 6. Instalación y reproducción (≤ 5 comandos)
-    ```bash
-    git clone https://github.com/mraldrete/proyectovision.git && cd proyectovision
-    python3 -m venv .venv_yolo && source .venv_yolo/bin/activate
-    pip install -r requirements.txt
-    python src/download_neon.py && python src/prepare_harv_v2.py
-    python src/train_harv_v2_yolo11n.py
-    ```
+## Pipeline completo en 5 comandos (experimento HARV)
+```bash
+# 1. Clonar e instalar
+git clone https://github.com/mraldrete/proyectovision.git && cd proyectovision && python3 -m venv .venv_yolo && source .venv_yolo/bin/activate && pip install -r requirements.txt
+
+# 2. Descargar datos
+python src/download_neon.py && python src/prepare_harv_v2.py
+
+# 3. Entrenar modelo final
+python src/train_harv_v2_yolo11n.py
+
+# 4. Exportar ONNX
+python src/export_onnx.py
+
+# 5. Correr demo
+python -m app.main
+```
 |
 En Mac Apple Silicon, el entrenamiento usa MPS. En otras plataformas, CPU o CUDA.
 
@@ -146,7 +156,7 @@ En Mac Apple Silicon, el entrenamiento usa MPS. En otras plataformas, CPU o CUDA
 
 Muestra una ventana PySide6 para subir una ortofoto, ver las cajas detectadas, el conteo de árboles y ajustar el umbral de confianza (1%–50%).
 
-## 8. Video de respaldo
+# 8. Video de respaldo
 
     https://youtu.be/45J7XAaw4_U
 
@@ -331,23 +341,7 @@ flowchart TD
     style G fill:#2d5016,color:#fff
 ```
 **Lección:** el dataset y el split explican el **58%** de la mejora. La arquitectura aporta el **13%**. **El dataset manda.**
-## Pipeline completo en 5 comandos (HARV)
-```bash
-# 1. Clonar e instalar
-git clone https://github.com/mraldrete/proyectovision.git && cd proyectovision && python3 -m venv .venv_yolo && source .venv_yolo/bin/activate && pip install -r requirements.txt
 
-# 2. Descargar datos
-python src/download_neon.py && python src/prepare_harv_v2.py
-
-# 3. Entrenar modelo final
-python src/train_harv_v2_yolo11n.py
-
-# 4. Exportar ONNX
-python src/export_onnx.py
-
-# 5. Correr demo
-python -m app.main
-```
 
 
 
