@@ -15,17 +15,21 @@ Este proyecto entrena un detector de árboles (YOLOv8n fine-tuned) sobre el data
 - Mario R Aldrete -- 397152691
 
 ## 3. Conjunto de datos
-- **Fuente de datos:** HARV (Harvard Forest) -- 3er experimento
+3er experimento y final:
+- **Fuente de datos:** HARV (Harvard Forest)
 - El conjunto de datos utilizado para este proyecto proviene de NEON Tree Crowns — DTA edition, publicado por el laboratorio Weecology.
 - Dataset: NEON Tree Crowns — DTA edition - Repositorio del proyecto: Weecology
 - Sitio de estudio: Harvard Forest (HARV), Massachusetts, Estados Unidos. Organización de origen: National Ecological Observatory Network (NEON). Formato: GeoPackage (neon_crowns_dta.gpkg).
 - Licencia del dataset: CC-BY-4.0.
 - Subconjunto utilizado
 - Se seleccionaron los registros que cumplen las siguientes condiciones: siteID = HARV crown_source = hand_polygon
+  - **Descarga:**
 - https://data.neonscience.org/myaccount
 - se necesita obtener un Token NEON gratis
+    ```bash
+  python proyectovision/src/prepare_harv_v2.py
 
-- 2do experimento:
+2do experimento:
 - **Fuente:** Hugging Face — [`weecology/neon-tree-crowns-dta`](https://huggingface.co/datasets/weecology/neon-tree-crowns-dta) (41,738 coronas, 38 sitios NEON).
 - **Subconjunto usado:** sitio **BONA** (Alaska) — 913 coronas (407 `algorithmic` + 506 `hand_bbox`).
 - **Licencia:** CC-BY-4.0.
