@@ -291,4 +291,48 @@ xychart-beta
 
 **Mejora total:** 0.0005 → 0.587 (val) / 0.296 (test). **1174×** en val.
 
+## 13. Pipeline BONA (descartado — pero documentado)
+```mermaid
+
+flowchart TD
+    A["1. download_neon.py<br/>Descarga .gpkg 26 MB"] --> B["2. download_ortho_local.py<br/>Descarga 40 tiles .tif BONA<br/>2019 + 2021"]
+    B --> C["3. prepare_bona_v2.py<br/>1 árbol/imagen<br/>STRIDE=256"]
+    C --> C1["❌ BONA v1<br/>mAP=0.0005<br/>colapso"]
+    C1 --> D["4. prepare_bona_v3.py<br/>Multi-árbol<br/>STRIDE=128, MIN_TREES=3"]
+    D --> D1["⚠️ BONA v4<br/>mAP=0.036<br/>fuga espacial"]
+    D1 --> E["5. train_local.py<br/>YOLOv8n MPS"]
+    E --> F["6. eval_local.py<br/>Evalúa en test 2019"]
+    F --> G["7. export_onnx.py<br/>ONNX + latencia"]
+    G --> H["8. app/main.py<br/>PySide6 demo"]
+
+    style C1 fill:#8b0000,color:#fff
+    style D1 fill:#8b6914,color:#fff
+    style A fill:#1f3a5f,color:#fff
+    style B fill:#1f3a5f,color:#fff
+```
+
+## 14. Pipeline HARV (el que funciona)
+```mermaid
+
+flowchart TD
+    A["1. download_neon.py<br/>Descarga .gpkg 26 MB"] --> B["2. prepare_harv_v2.py<br/>440 train + 34 val + 17 test<br/>STRIDE=192, split espacial"]
+    B --> C["3. train_harv_v1.py<br/>245 imgs, YOLOv8n<br/>mAP=0.375 test"]
+    C --> D["4. train_harv_v2_yolov8n.py<br/>440 imgs, YOLOv8n<br/>mAP=0.512 test"]
+    D --> E["5. train_harv_v2_yolo11n.py<br/>440 imgs, YOLO11n<br/>mAP=0.587 val / 0.296 test"]
+    E --> F["6. export_onnx.py<br/>ONNX + latencia"]
+    F --> G["7. app/main.py<br/>PySide6 demo final"]
+    E --> H["8. eval/robustez.ipynb<br/>Perturbaciones"]
+    E --> I["9. eval/auditoria_subgrupos.ipynb<br/>Sesgos por subgrupo"]
+
+    style A fill:#1f3a5f,color:#fff
+    style B fill:#2d5016,color:#fff
+    style C fill:#2d5016,color:#fff
+    style D fill:#2d5016,color:#fff
+    style E fill:#1f3a5f,color:#fff
+    style F fill:#2d5016,color:#fff
+    style G fill:#2d5016,color:#fff
+```
+
+
+
 **Lección:** el dataset y el split explican el **58%** de la mejora. La arquitectura aporta el **13%**. **El dataset manda.**
