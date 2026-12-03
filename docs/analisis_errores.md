@@ -1,4 +1,4 @@
-# Análisis de errores — Experimento 1 y 2: Detector de árboles NEON BONA
+# Análisis de errores — Experimento 2: Detector de árboles NEON BONA
 
 ## Comparación de baselines
 
