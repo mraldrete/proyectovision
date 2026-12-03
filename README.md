@@ -236,51 +236,6 @@ graph TD
     style RUNS fill:#8b6914,color:#fff
 ```
 
-## 13. Comparación de versiones (progresión completa)
-```mermaid
-flowchart LR
-    subgraph WRO["Wroclaw"]
-        W[Wroclaw<br/>16,880 tiles<br/>mAP=0.0005<br/>❌ GT desalineado]
-    end
-
-    subgraph BONA["BONA (Alaska)"]
-        B1[v1: 1 árbol/img<br/>mAP=0.0005<br/>❌ colapso]
-        B2[v2: multi-árbol<br/>mAP=0.037<br/>⚠️ desbalance]
-        B3[v3: filtrado ≥5<br/>mAP=0.041<br/>⚠️ pocos datos]
-        B4[v4: STRIDE=128<br/>mAP=0.036<br/>⚠️ fuga espacial]
-    end
-
-    subgraph HARV["HARV (Massachusetts)"]
-        A[HARV A<br/>245 imgs, YOLOv8n<br/>mAP=0.375<br/>✅ split espacial]
-        B[HARV B<br/>440 imgs, YOLOv8n<br/>mAP=0.512<br/>✅ más datos]
-        C[HARV C<br/>440 imgs, YOLO11n<br/>mAP=0.587<br/>🏆 mejor]
-    end
-
-    W -->|descartar| B1
-    B1 --> B2
-    B2 --> B3
-    B3 --> B4
-    B4 -->|migrar a HARV| A
-    A -->|STRIDE=192| B
-    B -->|YOLO11n| C
-
-    style W fill:#8b0000,color:#fff
-    style B1 fill:#8b0000,color:#fff
-    style B2 fill:#8b6914,color:#fff
-    style B3 fill:#8b6914,color:#fff
-    style B4 fill:#8b6914,color:#fff
-    style A fill:#2d5016,color:#fff
-    style B fill:#2d5016,color:#fff
-    style C fill:#1f3a5f,color:#fff
-```
-```mermaid
-xychart-beta
-    title "Progresión de mAP50 — de Wroclaw a HARV C"
-    x-axis ["Wroclaw", "BONA v1", "BONA v2", "BONA v3", "BONA v4", "HARV A", "HARV B", "HARV C"]
-    y-axis "mAP@0.5" 0 --> 0.65
-    bar [0.0005, 0.0005, 0.037, 0.041, 0.036, 0.375, 0.512, 0.579]
-```
-
 
 ## 12. Comparación de versiones (progresión completa)
 
