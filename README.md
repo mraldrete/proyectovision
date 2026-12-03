@@ -280,50 +280,7 @@ xychart-beta
     y-axis "mAP@0.5" 0 --> 0.65
     bar [0.0005, 0.0005, 0.037, 0.041, 0.036, 0.375, 0.512, 0.579]
 ```
-## 11. Estructura del repositorio
 
-```mermaid
-graph TD
-    ROOT[proyectovision/]
-    ROOT --> README[README.md]
-    ROOT --> MC[MODEL_CARD.md]
-    ROOT --> REQ[requirements.txt]
-    ROOT --> LIC[LICENSE]
-    ROOT --> GI[.gitignore]
-    ROOT --> APP[app/]
-    APP --> APP1[__init__.py]
-    APP --> APP2[inference.py<br/>TreeDetector embebido]
-    APP --> APP3[main.py<br/>PySide6 MainWindow]
-    ROOT --> DATA[data/<br/>gitignored]
-    DATA --> DATA2[raw/neon/neon_crowns_dta.gpkg]
-    DATA --> DATA4[harv_yolo_v2/<br/>images + labels + data.yaml]
-    ROOT --> SRC[src/]
-    SRC --> SRC1[download_neon.py]
-    SRC --> SRC2[prepare_harv_v2.py]
-    SRC --> SRC3[train_harv_v2_yolo11n.py]
-    SRC --> SRC5[export_onnx.py]
-    ROOT --> EVAL[eval/]
-    EVAL --> EV1[robustez.ipynb]
-    EVAL --> EV2[auditoria_subgrupos.ipynb]
-    EVAL --> EV3[metricas/]
-    ROOT --> DOCS[docs/]
-    DOCS --> D1[datasheet.md]
-    DOCS --> D2[analisis_errores.md]
-    DOCS --> D3[informe_etico.md]
-    DOCS --> D5[robustez_y_despliegue.md]
-    DOCS --> D6[defensa.pdf]
-    ROOT --> RUNS[runs_harv/<br/>gitignored]
-    RUNS --> R1[yolo11n_harv_v2/<br/>weights/best.pt 5.5 MB]
-    style ROOT fill:#1f3a5f,color:#fff
-    style APP fill:#2d5016,color:#fff
-    style SRC fill:#2d5016,color:#fff
-    style EVAL fill:#2d5016,color:#fff
-    style DOCS fill:#2d5016,color:#fff
-    style DATA fill:#8b6914,color:#fff
-    style RUNS fill:#8b6914,color:#fff
-```
-
-**Leyenda:** verde = código y docs (se suben). Amarillo = datos y modelos (gitignored).
 
 ## 12. Comparación de versiones (progresión completa)
 
