@@ -30,6 +30,9 @@ runs_trees/
 *.zip
 .neon_token
 
+eval/robustez/
+eval/subgrupos/
+
 # === Entornos ===
 .venv/
 .venv_yolo/
