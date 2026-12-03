@@ -1,4 +1,4 @@
-# Análisis de errores — Detector de árboles NEON BONA
+# Análisis de errores — Experimento 2: Detector de árboles NEON BONA
 
 ## Comparación de baselines
 
@@ -28,7 +28,7 @@ Con 40 tiles NEON y GT algorítmico, YOLOv8n alcanza mAP50≈0.04. La causa prin
 
 ---
 
-## Experimento 2: HARV (Harvard Forest) — comparación de arquitecturas
+## Experimento 3: HARV (Harvard Forest) — comparación de arquitecturas
 
 ### Dataset
 - Sitio NEON **HARV** (Massachusetts), 9 tiles de ortofoto 2019.
